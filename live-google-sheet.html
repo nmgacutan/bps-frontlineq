@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Live Google Sheet View</title>
+  <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+  <script type="text/javascript">
+    google.charts.load('current', {'packages':['table']});
+    google.charts.setOnLoadCallback(drawTable);
+
+    function drawTable() {
+      var queryString = encodeURIComponent('SELECT A, B, C, D, E, F, G, H, I, J, K, L'); // Adjust columns as needed
+
+      var query = new google.visualization.Query(
+        'https://docs.google.com/spreadsheets/d/1B7yr8DF6TcyGmSG5wCCumhUOIs8NLssym0A4XHGpYX8/gviz/tq?sheet=Display&headers=1&tq=' + queryString
+      );
+
+      query.send(function(response) {
+        if (response.isError()) {
+          console.error('Error in query: ' + response.getMessage() + ' ' + response.getDetailedMessage());
+          return;
+        }
+
+        var data = response.getDataTable();
+        var table = new google.visualization.Table(document.getElementById('table_div'));
+        table.draw(data, {showRowNumber: true, width: '100%', height: '100%'});
+      });
+    }
+
+    // Auto-refresh every 5 seconds
+    setInterval(drawTable, 5000);
+  </script>
+</head>
+<body>
+  <h2>Live Google Sheet View</h2>
+  <div id="table_div"></div>
+</body>
+</html>
